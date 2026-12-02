@@ -1,0 +1,19 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY backend/CabSaaS.slnx ./backend/
+COPY backend/src/CabSaaS.Domain/CabSaaS.Domain.csproj ./backend/src/CabSaaS.Domain/
+COPY backend/src/CabSaaS.Application/CabSaaS.Application.csproj ./backend/src/CabSaaS.Application/
+COPY backend/src/CabSaaS.Infrastructure/CabSaaS.Infrastructure.csproj ./backend/src/CabSaaS.Infrastructure/
+COPY backend/src/CabSaaS.API/CabSaaS.API.csproj ./backend/src/CabSaaS.API/
+RUN dotnet restore ./backend/src/CabSaaS.API/CabSaaS.API.csproj
+
+COPY backend/ ./backend/
+RUN dotnet publish ./backend/src/CabSaaS.API/CabSaaS.API.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "CabSaaS.API.dll"]

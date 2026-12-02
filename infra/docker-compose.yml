@@ -1,0 +1,47 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: ridecloud-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "RideCloud_Strong_Password!2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "RideCloud_Strong_Password!2026" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.backend
+    container_name: ridecloud-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CabSaaSDb;User Id=sa;Password=RideCloud_Strong_Password!2026;TrustServerCertificate=True;"
+      Jwt__Secret: "Replace_With_64_Char_Production_Secret_Key_2026!"
+      Cors__AllowedOrigins__0: "http://localhost:3000"
+    ports:
+      - "5150:8080"
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_URL: "http://localhost:5150"
+    container_name: ridecloud-web
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  sqldata:

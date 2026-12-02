@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CabSaaS.API/CabSaaS.API.csproj" />
+    <Project Path="src/CabSaaS.Application/CabSaaS.Application.csproj" />
+    <Project Path="src/CabSaaS.Domain/CabSaaS.Domain.csproj" />
+    <Project Path="src/CabSaaS.Infrastructure/CabSaaS.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CabSaaS.UnitTests/CabSaaS.UnitTests.csproj" />
+  </Folder>
+</Solution>
