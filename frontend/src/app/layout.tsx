@@ -33,6 +33,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script src="/env-config.js" />
+      </head>
       <body className="antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
