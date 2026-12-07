@@ -38,6 +38,7 @@ export function LiveRideMap({
 
   useEffect(() => {
     let mounted = true;
+    let ro: ResizeObserver | null = null;
 
     async function initMap() {
       if (!containerRef.current || mapRef.current) return;
@@ -67,18 +68,25 @@ export function LiveRideMap({
       }
 
       // Ensure map adjusts smoothly when toggling Mobile / Web View
-      const ro = new ResizeObserver(() => {
-        map.invalidateSize();
+      ro = new ResizeObserver(() => {
+        if (!mounted || mapRef.current !== map) return;
+        try {
+          if (map.getContainer()?.isConnected) {
+            map.invalidateSize();
+          }
+        } catch {
+          // ignore resize callbacks on unmounted map
+        }
       });
       ro.observe(containerRef.current);
-
-      return () => ro.disconnect();
     }
 
     initMap();
 
     return () => {
       mounted = false;
+      ro?.disconnect();
+      ro = null;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useSessionStore } from "@/lib/store";
+import { useThemeStore } from "@/lib/theme-store";
 import { apiFetch } from "@/lib/api-client";
 import type { TenantBranding } from "@/types/api";
 import { useRideSignalR } from "@/lib/use-signalr";
@@ -11,8 +12,21 @@ function TenantThemeAndPwaSync({ children }: { children: React.ReactNode }) {
   const tenant = useSessionStore((s) => s.tenant);
   const tenantSlug = useSessionStore((s) => s.tenantSlug);
   const setTenantBranding = useSessionStore((s) => s.setTenantBranding);
+  const accent = useThemeStore((s) => s.accent);
+  const accentHover = useThemeStore((s) => s.accentHover);
+  const softBg = useThemeStore((s) => s.softBg);
+  const textOnAccent = useThemeStore((s) => s.textOnAccent);
 
   useRideSignalR();
+
+  // Sync custom White & Yellow (or user-picked) theme CSS variables
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--theme-accent", accent);
+    root.style.setProperty("--theme-accent-hover", accentHover);
+    root.style.setProperty("--theme-accent-soft", softBg);
+    root.style.setProperty("--theme-on-accent", textOnAccent);
+  }, [accent, accentHover, softBg, textOnAccent]);
 
   // Fetch public tenant branding on initial load or slug switch
   useEffect(() => {

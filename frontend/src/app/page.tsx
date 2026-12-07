@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Car,
@@ -12,18 +13,19 @@ import {
   ShieldCheck,
   Smartphone,
   Monitor,
-  Star,
   MapPin,
-  Clock,
   Users,
   Building2,
   UserCheck,
   CheckCircle2,
   Zap,
   PhoneCall,
+  Sparkles,
 } from "lucide-react";
 import { DEMO_LOCATIONS, RIDE_TIERS } from "@/lib/ola-demo-data";
+import { useThemeStore } from "@/lib/theme-store";
 import { Badge, Button, Card, Select } from "@/components/ui/primitives";
+import { CabNavbarAndPanels } from "@/components/landing/CabNavbarAndPanels";
 
 function calcKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const R = 6371;
@@ -41,6 +43,10 @@ export default function CabBusinessHomePage() {
   const [pickupIdx, setPickupIdx] = useState(0);
   const [dropoffIdx, setDropoffIdx] = useState(2);
   const [previewApp, setPreviewApp] = useState<"customer" | "driver" | "vendor">("customer");
+
+  const accent = useThemeStore((s) => s.accent);
+  const softBg = useThemeStore((s) => s.softBg);
+  const textOnAccent = useThemeStore((s) => s.textOnAccent);
 
   const pickup = DEMO_LOCATIONS[pickupIdx];
   const dropoff = DEMO_LOCATIONS[dropoffIdx];
@@ -60,82 +66,73 @@ export default function CabBusinessHomePage() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
-      {/* Sticky Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-lime-400 shadow-sm">
-              <Car className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-lg font-black tracking-tight text-slate-950">
-                Ola<span className="text-lime-600">Move</span>
-              </span>
-              <span className="ml-2 hidden rounded-full bg-lime-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 sm:inline">
-                CITY &amp; OUTSTATION CABS
-              </span>
-            </div>
-          </div>
+      <CabNavbarAndPanels />
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
-            <a href="#services" className="hover:text-slate-950">Ride Verticals</a>
-            <a href="#apps" className="hover:text-slate-950">Customer / Driver / Vendor Apps</a>
-            <a href="#safety" className="hover:text-slate-950">Safety</a>
-            <Link href="/login" className="hover:text-slate-950">Account Login</Link>
-          </nav>
+      {/* Premium White & Yellow Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-amber-50/40 to-white">
+        {/* Animated Ambient Accent Orbs */}
+        <motion.div
+          animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0.55, 0.35] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -top-28 -right-24 h-[420px] w-[420px] rounded-full blur-3xl"
+          style={{ backgroundColor: softBg }}
+        />
+        <motion.div
+          animate={{ scale: [1, 1.1, 1], opacity: [0.25, 0.45, 0.25] }}
+          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full blur-3xl"
+          style={{ backgroundColor: softBg }}
+        />
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/driver"
-              className="hidden sm:inline-flex rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50"
-            >
-              Drive with Us
-            </Link>
-            <Link href="/customer">
-              <Button className="h-10 rounded-xl bg-slate-950 px-4 text-xs font-extrabold text-lime-400 hover:bg-slate-900">
-                Book a Ride <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-slate-950 text-white">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-lime-400/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-sky-500/15 blur-3xl" />
-
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
           {/* Left: Headline + Interactive Fare Estimator */}
-          <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-lime-400/30 bg-lime-400/10 px-3.5 py-1.5 text-xs font-bold text-lime-300">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="space-y-6 lg:col-span-7"
+          >
+            <div
+              className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-extrabold shadow-xs"
+              style={{
+                backgroundColor: softBg,
+                borderColor: accent,
+                color: "#111827",
+              }}
+            >
               <Zap className="h-3.5 w-3.5" />
               <span>2-Min Pickup · Zero Hidden Surge · 24x7 Airport &amp; City Cabs</span>
             </div>
 
-            <h1 className="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl leading-[1.06]">
+            <h1 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl leading-[1.06]">
               Rides in Minutes.{" "}
-              <span className="text-lime-400">Built for Every Mile.</span>
+              <span
+                className="inline-block rounded-2xl px-3 py-0.5 shadow-xs"
+                style={{ backgroundColor: accent, color: textOnAccent }}
+              >
+                Built for Every Mile.
+              </span>
             </h1>
 
-            <p className="max-w-xl text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p className="max-w-xl text-sm sm:text-base text-slate-600 leading-relaxed">
               Book daily AC cabs, autos, bike express, hourly rentals, and outstation rides—or
               drive and manage your fleet with our mobile-first Customer, Driver, and Vendor apps.
             </p>
 
             {/* Interactive Quick Cab Fare Estimator */}
-            <Card className="border-white/10 bg-white/5 p-4 sm:p-5 backdrop-blur-md space-y-3.5">
+            <Card className="border-slate-200/90 bg-white/95 p-4 sm:p-5 shadow-[0_20px_50px_rgba(15,23,42,0.08)] backdrop-blur-md space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-lime-400">
+                <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-900">
+                  <Sparkles className="h-3.5 w-3.5" style={{ color: accent }} />
                   Instant Fare Estimator
                 </span>
-                <span className="text-xs font-semibold text-slate-300">
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
                   Est. Distance: <b>{distanceKm} km</b>
                 </span>
               </div>
 
               <div className="grid gap-2.5 sm:grid-cols-2">
-                <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-1">
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1">
                   <MapPin className="h-4 w-4 text-emerald-600 shrink-0" />
                   <Select
                     value={pickupIdx}
@@ -150,7 +147,7 @@ export default function CabBusinessHomePage() {
                   </Select>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-1">
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1">
                   <Navigation className="h-4 w-4 text-slate-900 shrink-0" />
                   <Select
                     value={dropoffIdx}
@@ -166,67 +163,92 @@ export default function CabBusinessHomePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {quickEstimates.map((item) => (
-                  <Link
-                    key={item.id}
-                    href="/customer"
-                    className="rounded-xl border border-white/10 bg-white/10 p-2.5 text-left hover:border-lime-400/60 hover:bg-white/15 transition"
-                  >
-                    <p className="text-[11px] font-bold text-slate-200">{item.name}</p>
-                    <p className="mt-0.5 text-sm font-black text-lime-400">₹{item.fare}</p>
-                    <p className="text-[10px] text-slate-400">{item.etaMin} min away</p>
-                  </Link>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {quickEstimates.map((item, idx) => (
+                  <motion.div key={item.id} whileHover={{ y: -3 }}>
+                    <Link
+                      href="/customer"
+                      className="block rounded-xl border p-2.5 text-left transition shadow-2xs hover:shadow-md"
+                      style={
+                        idx === 1
+                          ? { backgroundColor: softBg, borderColor: accent }
+                          : { backgroundColor: "#FFFFFF", borderColor: "#E2E8F0" }
+                      }
+                    >
+                      <p className="text-[11px] font-bold text-slate-700">{item.name}</p>
+                      <p className="mt-0.5 text-base font-black text-slate-950">₹{item.fare}</p>
+                      <p className="text-[10px] font-medium text-slate-500">{item.etaMin} min away</p>
+                    </Link>
+                  </motion.div>
                 ))}
               </div>
 
               <div className="flex flex-wrap gap-2.5 pt-1">
                 <Link href="/customer" className="flex-1 sm:flex-none">
-                  <Button className="w-full sm:w-auto h-11 rounded-xl bg-lime-400 px-6 text-xs font-black text-slate-950 hover:bg-lime-300">
+                  <Button
+                    className="w-full sm:w-auto h-11 rounded-xl px-6 text-xs font-black shadow-md hover:opacity-90"
+                    style={{ backgroundColor: accent, color: textOnAccent }}
+                  >
                     Book Ride in Customer App <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
                 <Link href="/vendor">
                   <Button
                     variant="outline"
-                    className="h-11 rounded-xl border-white/20 bg-white/5 px-5 text-xs font-bold text-white hover:bg-white/10"
+                    className="h-11 rounded-xl border-slate-300 bg-white px-5 text-xs font-bold text-slate-900 hover:bg-slate-50"
                   >
                     Attach Fleet / Vendor App
                   </Button>
                 </Link>
               </div>
             </Card>
-          </div>
+          </motion.div>
 
-          {/* Right: Interactive 3-in-1 App Showcase Phone Mockup */}
-          <div className="lg:col-span-5 flex flex-col items-center">
+          {/* Right: Animated Interactive 3-in-1 App Showcase Phone Mockup */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="lg:col-span-5 flex flex-col items-center"
+          >
             {/* App Selector Pills */}
-            <div className="mb-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 p-1">
+            <div className="mb-3 flex items-center gap-1.5 rounded-full border border-slate-200 bg-white p-1 shadow-sm">
               {(
                 [
                   { id: "customer", label: "Customer App" },
                   { id: "driver", label: "Driver App" },
                   { id: "vendor", label: "Vendor App" },
                 ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setPreviewApp(tab.id)}
-                  className={`rounded-full px-3 py-1.5 text-[11px] font-extrabold transition cursor-pointer ${
-                    previewApp === tab.id
-                      ? "bg-lime-400 text-slate-950"
-                      : "text-slate-300 hover:text-white"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              ).map((tab) => {
+                const active = previewApp === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setPreviewApp(tab.id)}
+                    className="rounded-full px-3 py-1.5 text-[11px] font-extrabold transition cursor-pointer"
+                    style={
+                      active
+                        ? { backgroundColor: accent, color: textOnAccent }
+                        : { color: "#475569" }
+                    }
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="w-full max-w-[340px] rounded-[2.6rem] border-[7px] border-slate-800 bg-white text-slate-900 shadow-[0_24px_80px_rgba(0,0,0,0.55)] overflow-hidden">
-              <div className="bg-slate-950 p-4 text-white flex items-center justify-between">
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              className="w-full max-w-[345px] rounded-[2.6rem] border-[7px] border-slate-900 bg-white text-slate-900 shadow-[0_28px_70px_rgba(15,23,42,0.16)] overflow-hidden"
+            >
+              <div
+                className="p-4 flex items-center justify-between border-b border-black/5"
+                style={{ backgroundColor: accent, color: textOnAccent }}
+              >
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-lime-400">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
                     {previewApp === "customer"
                       ? "Rider PWA"
                       : previewApp === "driver"
@@ -235,14 +257,14 @@ export default function CabBusinessHomePage() {
                   </p>
                   <h3 className="text-base font-black">
                     {previewApp === "customer"
-                      ? "OlaMove Rider"
+                      ? "Ola OS Rider"
                       : previewApp === "driver"
-                      ? "OlaMove Partner"
-                      : "OlaMove Fleet"}
+                      ? "Ola OS Partner"
+                      : "Ola OS Fleet"}
                   </h3>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold">
-                  <Smartphone className="h-3 w-3 text-lime-400" /> Mobile / Web
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-extrabold text-slate-900 shadow-2xs">
+                  <Smartphone className="h-3 w-3" /> Mobile / Web
                 </span>
               </div>
 
@@ -260,7 +282,10 @@ export default function CabBusinessHomePage() {
                       <p>🛺 Auto</p>
                       <p className="text-emerald-600 font-black mt-0.5">₹149</p>
                     </div>
-                    <div className="rounded-xl bg-lime-50 p-2.5 border border-slate-950">
+                    <div
+                      className="rounded-xl p-2.5 border-2"
+                      style={{ backgroundColor: softBg, borderColor: accent }}
+                    >
                       <p>🚕 Mini</p>
                       <p className="text-slate-950 font-black mt-0.5">₹199</p>
                     </div>
@@ -270,7 +295,10 @@ export default function CabBusinessHomePage() {
                     </div>
                   </div>
                   <Link href="/customer" className="block">
-                    <Button className="w-full bg-slate-950 text-lime-400 font-extrabold text-xs">
+                    <Button
+                      className="w-full font-extrabold text-xs"
+                      style={{ backgroundColor: accent, color: textOnAccent }}
+                    >
                       Open Customer App UI <ArrowRight className="h-3.5 w-3.5" />
                     </Button>
                   </Link>
@@ -291,7 +319,10 @@ export default function CabBusinessHomePage() {
                     <p className="text-slate-500">Indiranagar → Whitefield · Payout ₹285</p>
                   </div>
                   <Link href="/driver" className="block">
-                    <Button className="w-full bg-sky-600 text-white hover:bg-sky-700 font-extrabold text-xs">
+                    <Button
+                      className="w-full font-extrabold text-xs"
+                      style={{ backgroundColor: accent, color: textOnAccent }}
+                    >
                       Open Driver App UI <ArrowRight className="h-3.5 w-3.5" />
                     </Button>
                   </Link>
@@ -315,19 +346,22 @@ export default function CabBusinessHomePage() {
                     <p className="text-slate-500 mt-0.5">25% automated operator commission</p>
                   </div>
                   <Link href="/vendor" className="block">
-                    <Button className="w-full bg-amber-400 text-slate-950 hover:bg-amber-300 font-extrabold text-xs">
+                    <Button
+                      className="w-full font-extrabold text-xs"
+                      style={{ backgroundColor: accent, color: textOnAccent }}
+                    >
                       Open Vendor App UI <ArrowRight className="h-3.5 w-3.5" />
                     </Button>
                   </Link>
                 </div>
               )}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Stats Strip */}
-      <section className="border-b border-slate-200 bg-slate-50 py-8">
+      <section className="border-y border-slate-200/80 bg-white py-9">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 text-center sm:grid-cols-4 sm:px-6">
           {[
             { value: "250K+", label: "Daily Rides Completed" },
@@ -335,10 +369,15 @@ export default function CabBusinessHomePage() {
             { value: "4.9 ★", label: "Average Captain Rating" },
             { value: "< 3 min", label: "Average City Pickup ETA" },
           ].map((stat) => (
-            <div key={stat.label}>
+            <motion.div
+              key={stat.label}
+              whileHover={{ scale: 1.04 }}
+              className="rounded-2xl p-3 transition"
+              style={{ backgroundColor: softBg }}
+            >
               <p className="text-2xl sm:text-3xl font-black text-slate-950">{stat.value}</p>
-              <p className="mt-1 text-xs font-semibold text-slate-500">{stat.label}</p>
-            </div>
+              <p className="mt-1 text-xs font-bold text-slate-700">{stat.label}</p>
+            </motion.div>
           ))}
         </div>
       </section>
@@ -346,7 +385,12 @@ export default function CabBusinessHomePage() {
       {/* Services / Ride Verticals */}
       <section id="services" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 space-y-8">
         <div className="max-w-2xl space-y-2">
-          <Badge tone="green">EVERY RIDE YOU NEED</Badge>
+          <span
+            className="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold"
+            style={{ backgroundColor: softBg, color: "#111827" }}
+          >
+            EVERY RIDE YOU NEED
+          </span>
           <h2 className="text-3xl font-black tracking-tight text-slate-950">
             One Platform. Every Way to Move.
           </h2>
@@ -397,48 +441,50 @@ export default function CabBusinessHomePage() {
           ].map((svc) => {
             const Icon = svc.icon;
             return (
-              <Card
-                key={svc.title}
-                className="p-5 flex flex-col justify-between gap-4 hover:border-slate-950/30 hover:shadow-md transition"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lime-100 text-slate-950">
-                      <Icon className="h-5 w-5" />
+              <motion.div key={svc.title} whileHover={{ y: -4 }} transition={{ duration: 0.18 }}>
+                <Card className="h-full p-5 flex flex-col justify-between gap-4 bg-white hover:shadow-xl transition">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div
+                        className="flex h-11 w-11 items-center justify-center rounded-2xl shadow-2xs"
+                        style={{ backgroundColor: accent, color: textOnAccent }}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <Badge tone="neutral">{svc.tag}</Badge>
                     </div>
-                    <Badge tone="neutral">{svc.tag}</Badge>
+                    <h3 className="text-base font-extrabold text-slate-950">{svc.title}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">{svc.desc}</p>
                   </div>
-                  <h3 className="text-base font-extrabold text-slate-950">{svc.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{svc.desc}</p>
-                </div>
-                <Link
-                  href="/customer"
-                  className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-950 hover:text-lime-700"
-                >
-                  Book Now <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </Card>
+                  <Link
+                    href="/customer"
+                    className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-950 hover:underline"
+                  >
+                    Book Now <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Card>
+              </motion.div>
             );
           })}
         </div>
       </section>
 
-      {/* 3 Dedicated Apps Section (Mobile-First + Web View) */}
-      <section id="apps" className="bg-slate-950 py-16 text-white">
+      {/* 3 Dedicated Apps Section (White & Yellow Premium Cards) */}
+      <section id="apps" className="border-y border-slate-200/80 py-16" style={{ backgroundColor: softBg }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-lime-400">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-slate-900 shadow-2xs">
                 <Smartphone className="h-3.5 w-3.5" />
                 <span>MOBILE-FIRST ON PHONE · INSTANT SWITCH TO WEB VIEW</span>
               </div>
-              <h2 className="text-3xl font-black tracking-tight">
+              <h2 className="text-3xl font-black tracking-tight text-slate-950">
                 Three Purpose-Built Apps. One Seamless Experience.
               </h2>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <Monitor className="h-4 w-4 text-lime-400" />
-              <span>Every app supports 1-tap Mobile / Web View toggle</span>
+            <div className="flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs">
+              <Monitor className="h-4 w-4" />
+              <span>1-tap Mobile / Web View toggle inside every app</span>
             </div>
           </div>
 
@@ -448,7 +494,6 @@ export default function CabBusinessHomePage() {
                 title: "Customer Rider App",
                 href: "/customer",
                 icon: Car,
-                accent: "bg-lime-400 text-slate-950",
                 points: [
                   "Live GPS map & nearby cab radar",
                   "Auto, Mini, Sedan, SUV, Bike & Rentals",
@@ -461,7 +506,6 @@ export default function CabBusinessHomePage() {
                 title: "Driver Captain App",
                 href: "/driver",
                 icon: UserCheck,
-                accent: "bg-sky-400 text-slate-950",
                 points: [
                   "1-tap Go Online / Offline duty cockpit",
                   "Incoming ride cards with Accept / Skip",
@@ -474,7 +518,6 @@ export default function CabBusinessHomePage() {
                 title: "Vendor & Fleet App",
                 href: "/vendor",
                 icon: Users,
-                accent: "bg-amber-400 text-slate-950",
                 points: [
                   "Real-time fleet gross & commission KPIs",
                   "Onboard & monitor multiple drivers",
@@ -486,31 +529,36 @@ export default function CabBusinessHomePage() {
             ].map((app) => {
               const Icon = app.icon;
               return (
-                <Card
-                  key={app.title}
-                  className="border-white/10 bg-white/5 p-6 text-white flex flex-col justify-between gap-6"
-                >
-                  <div className="space-y-4">
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${app.accent}`}>
-                      <Icon className="h-6 w-6" />
+                <motion.div key={app.title} whileHover={{ y: -5 }} transition={{ duration: 0.2 }}>
+                  <Card className="h-full border-white bg-white p-6 flex flex-col justify-between gap-6 shadow-md">
+                    <div className="space-y-4">
+                      <div
+                        className="flex h-12 w-12 items-center justify-center rounded-2xl shadow-xs"
+                        style={{ backgroundColor: accent, color: textOnAccent }}
+                      >
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <h3 className="text-xl font-black text-slate-950">{app.title}</h3>
+                      <ul className="space-y-2 text-xs text-slate-600">
+                        {app.points.map((pt) => (
+                          <li key={pt} className="flex items-start gap-2">
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <h3 className="text-xl font-black">{app.title}</h3>
-                    <ul className="space-y-2 text-xs text-slate-300">
-                      {app.points.map((pt) => (
-                        <li key={pt} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-lime-400 shrink-0" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
 
-                  <Link href={app.href}>
-                    <Button className={`w-full font-extrabold text-xs ${app.accent} hover:opacity-90`}>
-                      {app.cta} <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                </Card>
+                    <Link href={app.href}>
+                      <Button
+                        className="w-full font-extrabold text-xs shadow-sm hover:opacity-90"
+                        style={{ backgroundColor: accent, color: textOnAccent }}
+                      >
+                        {app.cta} <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </Card>
+                </motion.div>
               );
             })}
           </div>
@@ -519,9 +567,12 @@ export default function CabBusinessHomePage() {
 
       {/* Safety Section */}
       <section id="safety" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <Card className="bg-lime-50 border-lime-200 p-6 sm:p-10 grid gap-6 md:grid-cols-12 md:items-center">
+        <Card
+          className="p-6 sm:p-10 grid gap-6 md:grid-cols-12 md:items-center shadow-lg"
+          style={{ backgroundColor: softBg, borderColor: accent }}
+        >
           <div className="md:col-span-8 space-y-3">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-emerald-700 shadow-2xs">
               <ShieldCheck className="h-4 w-4" /> SAFETY FIRST, EVERY RIDE
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
@@ -534,7 +585,10 @@ export default function CabBusinessHomePage() {
           </div>
           <div className="md:col-span-4 flex flex-col sm:flex-row md:flex-col gap-2.5">
             <Link href="/customer">
-              <Button className="w-full bg-slate-950 text-lime-400 font-extrabold text-xs">
+              <Button
+                className="w-full font-extrabold text-xs shadow-sm"
+                style={{ backgroundColor: accent, color: textOnAccent }}
+              >
                 Book a Safe Ride Now
               </Button>
             </Link>
@@ -546,19 +600,24 @@ export default function CabBusinessHomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-slate-50 py-10">
+      <footer className="border-t border-slate-200 bg-white py-10">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-slate-500">
-          <div className="flex items-center gap-2 font-bold text-slate-900">
-            <Car className="h-4 w-4 text-lime-600" />
-            <span>OlaMove Mobility</span>
+          <div className="flex items-center gap-2 font-extrabold text-slate-900">
+            <span
+              className="flex h-6 w-6 items-center justify-center rounded-lg"
+              style={{ backgroundColor: accent, color: textOnAccent }}
+            >
+              <Car className="h-3.5 w-3.5" />
+            </span>
+            <span>Ola OS Mobility</span>
           </div>
-          <div className="flex flex-wrap items-center gap-4 font-semibold">
+          <div className="flex flex-wrap items-center gap-4 font-bold">
             <Link href="/customer" className="hover:text-slate-950">Customer App</Link>
             <Link href="/driver" className="hover:text-slate-950">Driver App</Link>
             <Link href="/vendor" className="hover:text-slate-950">Vendor App</Link>
             <Link href="/login" className="hover:text-slate-950">Sign In</Link>
           </div>
-          <p>© {new Date().getFullYear()} OlaMove Cabs. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Ola OS Cabs. All rights reserved.</p>
         </div>
       </footer>
     </div>

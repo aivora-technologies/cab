@@ -97,7 +97,7 @@ export function VendorAppView() {
   return (
     <AppModeShell
       appType="vendor"
-      appTitle="OlaMove Fleet"
+      appTitle="Ola OS Fleet"
       appSubtitle="Vendor & Operator App"
       accentColor="#fbbf24"
       navItems={NAV_ITEMS}

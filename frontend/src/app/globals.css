@@ -5,6 +5,10 @@
   --brand-primary: #0f172a;
   --brand-secondary: #2563eb;
   --brand-accent: #10b981;
+  --theme-accent: #FACC15;
+  --theme-accent-hover: #EAB308;
+  --theme-accent-soft: #FEF9C3;
+  --theme-on-accent: #111827;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }

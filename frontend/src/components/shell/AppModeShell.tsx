@@ -15,6 +15,8 @@ import {
   Wifi,
   BatteryCharging,
 } from "lucide-react";
+import { useThemeStore } from "@/lib/theme-store";
+import { ThemeCustomizerButton } from "@/components/ui/ThemeCustomizerButton";
 
 export interface AppShellNavItem {
   id: string;
@@ -45,7 +47,7 @@ export function AppModeShell({
   appType,
   appTitle,
   appSubtitle,
-  accentColor = "#84cc16",
+  accentColor,
   navItems,
   activeTab,
   onTabChange,
@@ -55,6 +57,11 @@ export function AppModeShell({
   const [isMobileViewport, setIsMobileViewport] = useState(true);
   const [viewMode, setViewMode] = useState<"auto" | "mobile" | "web">("auto");
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const themeAccent = useThemeStore((s) => s.accent);
+  const themeSoftBg = useThemeStore((s) => s.softBg);
+  const themeTextOnAccent = useThemeStore((s) => s.textOnAccent);
+  const activeAccent = accentColor && themeAccent === "#FACC15" ? themeAccent : themeAccent;
 
   useEffect(() => {
     const updateViewport = () => {
@@ -133,8 +140,8 @@ export function AppModeShell({
           <header className="safe-pt z-30 flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/95 px-3.5 backdrop-blur-md">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-black text-slate-950 shadow-xs"
-                style={{ backgroundColor: accentColor }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-black shadow-xs"
+                style={{ backgroundColor: activeAccent, color: themeTextOnAccent }}
               >
                 <Car className="h-4.5 w-4.5" />
               </div>
@@ -150,6 +157,7 @@ export function AppModeShell({
 
             <div className="flex items-center gap-1.5">
               {headerRight}
+              <ThemeCustomizerButton compact />
               <button
                 onClick={toggleViewMode}
                 title="Switch to Web View"
@@ -219,9 +227,8 @@ export function AppModeShell({
                   }`}
                 >
                   <div
-                    className={`relative flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                      active ? "bg-lime-300/60" : ""
-                    }`}
+                    className="relative flex h-7 w-11 items-center justify-center rounded-full transition-colors"
+                    style={active ? { backgroundColor: themeSoftBg } : undefined}
                   >
                     <Icon className="h-4.5 w-4.5" />
                     {item.badge !== undefined && (
@@ -247,8 +254,8 @@ export function AppModeShell({
       <aside className="hidden md:flex md:w-64 md:flex-col md:border-r md:border-slate-200 md:bg-white">
         <div className="flex h-16 items-center gap-3 border-b border-slate-100 px-5">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-xl font-black text-slate-950 shadow-xs"
-            style={{ backgroundColor: accentColor }}
+            className="flex h-9 w-9 items-center justify-center rounded-xl font-black shadow-xs"
+            style={{ backgroundColor: activeAccent, color: themeTextOnAccent }}
           >
             <Car className="h-5 w-5" />
           </div>
@@ -271,9 +278,10 @@ export function AppModeShell({
                 onClick={() => onTabChange(item.id)}
                 className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
                   active
-                    ? "bg-slate-950 text-white shadow-sm"
+                    ? "shadow-sm font-extrabold"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
+                style={active ? { backgroundColor: activeAccent, color: themeTextOnAccent } : undefined}
               >
                 <span className="flex items-center gap-3">
                   <Icon className="h-4.5 w-4.5" />
@@ -424,6 +432,7 @@ export function AppModeShell({
 
           <div className="flex items-center gap-2.5">
             {headerRight}
+            <ThemeCustomizerButton compact />
             <div className="hidden lg:flex items-center gap-1 rounded-full bg-slate-100 p-1">
               {APP_LINKS.map((app) => (
                 <Link

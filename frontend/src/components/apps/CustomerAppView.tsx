@@ -171,7 +171,7 @@ export function CustomerAppView() {
   return (
     <AppModeShell
       appType="customer"
-      appTitle="OlaMove Rider"
+      appTitle="Ola OS Rider"
       appSubtitle="Customer App"
       accentColor="#a3e635"
       navItems={NAV_ITEMS}
@@ -270,7 +270,7 @@ export function CustomerAppView() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      OlaMove Money Balance
+                      Ola OS Money Balance
                     </p>
                     <p className="mt-1 text-3xl font-black text-lime-400">₹{walletBalance}</p>
                   </div>
@@ -372,10 +372,10 @@ export function CustomerAppView() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-extrabold text-slate-900">Aarav Mehta</h2>
-                  <p className="text-xs text-slate-500">+91 98450 77890 · aarav@olamove.in</p>
+                  <p className="text-xs text-slate-500">+91 98450 77890 · aarav@olaos.in</p>
                   <div className="mt-1.5 flex items-center gap-2">
                     <Badge tone="green">★ 4.94 Rider</Badge>
-                    <Badge tone="blue">OlaMove Select</Badge>
+                    <Badge tone="blue">Ola OS Select</Badge>
                   </div>
                 </div>
               </Card>
@@ -587,7 +587,11 @@ export function CustomerAppView() {
 
                   {activeRide.driver && (
                     <Button
-                      className="w-full bg-lime-400 text-slate-950 hover:bg-lime-300 font-extrabold"
+                      className="w-full font-extrabold hover:opacity-90"
+                      style={{
+                        backgroundColor: "var(--theme-accent)",
+                        color: "var(--theme-on-accent)",
+                      }}
                       onClick={handleCompleteActiveRide}
                     >
                       <CheckCircle2 className="h-4 w-4" /> Complete Demo Trip (₹{activeRide.fare})
@@ -728,7 +732,11 @@ export function CustomerAppView() {
 
                   <Button
                     onClick={handleBookRide}
-                    className="w-full h-12 rounded-2xl bg-slate-950 text-lime-400 hover:bg-slate-900 font-extrabold text-sm shadow-lg"
+                    className="w-full h-12 rounded-2xl font-extrabold text-sm shadow-lg hover:opacity-90"
+                    style={{
+                      backgroundColor: "var(--theme-accent)",
+                      color: "var(--theme-on-accent)",
+                    }}
                   >
                     <span>Book {selectedTier?.name}</span>
                     <ArrowUpRight className="h-4 w-4" />

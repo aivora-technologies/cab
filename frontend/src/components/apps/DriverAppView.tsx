@@ -152,7 +152,7 @@ export function DriverAppView() {
   return (
     <AppModeShell
       appType="driver"
-      appTitle="OlaMove Partner"
+      appTitle="Ola OS Partner"
       appSubtitle="Driver Captain App"
       accentColor="#38bdf8"
       navItems={NAV_ITEMS}
