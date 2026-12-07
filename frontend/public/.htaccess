@@ -1,0 +1,21 @@
+# Next.js Static Export Rewrite Rules for Apache / Plesk Linux
+RewriteEngine On
+RewriteBase /
+
+# If existing file or directory exists, serve it
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Check if file with .html exists (e.g. /login -> /login.html)
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.*)/?$ $1.html [L]
+
+# Check if directory with index.html exists (e.g. /app/ -> /app/index.html)
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.*)/?$ $1/index.html [L]
+
+# Fallback to root index.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]

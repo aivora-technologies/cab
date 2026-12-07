@@ -1,8 +1,8 @@
 import { useSessionStore } from "./store";
+import { getApiBaseUrl } from "./config";
 import type { AuthResponse } from "@/types/api";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5150";
+export const API_BASE_URL = getApiBaseUrl();
 
 export class ApiError extends Error {
   status: number;
