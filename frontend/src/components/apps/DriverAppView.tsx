@@ -18,9 +18,11 @@ import {
   Car,
   Banknote,
   Award,
+  LocateFixed,
 } from "lucide-react";
 import { AppModeShell, type AppShellNavItem } from "@/components/shell/AppModeShell";
 import { LiveRideMap } from "@/components/map/LiveRideMap";
+import { useLiveGps } from "@/lib/use-live-gps";
 import { Badge, Button, Card, Input } from "@/components/ui/primitives";
 import {
   DRIVER_INCOMING_QUEUE,
@@ -49,6 +51,7 @@ export function DriverAppView() {
   const [activeTrip, setActiveTrip] = useState<ActiveTripState | null>(null);
   const [otpInput, setOtpInput] = useState("");
   const [otpError, setOtpError] = useState<string | null>(null);
+  const { status: gpsStatus, position: gpsPos, connectGps } = useLiveGps();
 
   const [todayEarnings, setTodayEarnings] = useState(1485);
   const [weekEarnings, setWeekEarnings] = useState(9840);
@@ -378,7 +381,8 @@ export function DriverAppView() {
               }`}
             >
               <LiveRideMap
-                center={[12.9716, 77.6246]}
+                center={[gpsPos?.lat ?? 12.9716, gpsPos?.lng ?? 77.6246]}
+                userGps={gpsPos}
                 pickup={
                   activeTrip
                     ? {
@@ -413,8 +417,8 @@ export function DriverAppView() {
                   {
                     id: "you",
                     name: "You (Rajesh · Dzire)",
-                    lat: 12.9716,
-                    lng: 77.6246,
+                    lat: gpsPos?.lat ?? 12.9716,
+                    lng: gpsPos?.lng ?? 77.6246,
                     vehicleType: "Sedan",
                     status: isOnline ? "Online" : "Offline",
                   },
@@ -422,10 +426,27 @@ export function DriverAppView() {
               />
 
               {/* Floating Top Duty Controls */}
-              <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
-                <div className="rounded-full bg-white/95 px-3.5 py-2 shadow-lg flex items-center gap-2 text-xs font-extrabold text-slate-900">
-                  <TrendingUp className="h-4 w-4 text-emerald-600" />
-                  <span>₹{todayEarnings} today ({todayTripsCount} rides)</span>
+              <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <div className="rounded-full bg-white/95 px-3.5 py-2 shadow-lg flex items-center gap-2 text-xs font-extrabold text-slate-900">
+                    <TrendingUp className="h-4 w-4 text-emerald-600" />
+                    <span>₹{todayEarnings} today ({todayTripsCount} rides)</span>
+                  </div>
+                  <button
+                    onClick={connectGps}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-[11px] font-extrabold shadow-lg cursor-pointer transition ${
+                      gpsStatus === "connected"
+                        ? "bg-blue-600 text-white"
+                        : "bg-white/95 text-slate-900 hover:bg-slate-100"
+                    }`}
+                  >
+                    <LocateFixed className="h-3.5 w-3.5" />
+                    {gpsStatus === "locating"
+                      ? "Locating..."
+                      : gpsStatus === "connected"
+                      ? "GPS Live"
+                      : "Sync GPS"}
+                  </button>
                 </div>
 
                 <button

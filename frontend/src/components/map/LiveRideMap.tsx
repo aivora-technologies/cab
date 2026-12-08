@@ -16,6 +16,7 @@ interface LiveRideMapProps {
   center?: [number, number];
   pickup?: { lat: number; lng: number; label?: string } | null;
   dropoff?: { lat: number; lng: number; label?: string } | null;
+  userGps?: { lat: number; lng: number } | null;
   routePolyline?: [number, number][];
   drivers?: MapDriverMarker[];
   heightClass?: string;
@@ -26,6 +27,7 @@ export function LiveRideMap({
   center = [37.7749, -122.4194],
   pickup,
   dropoff,
+  userGps,
   routePolyline,
   drivers = [],
   heightClass = "h-full w-full",
@@ -117,6 +119,36 @@ export function LiveRideMap({
         lineJoin: "round",
       }).addTo(group);
       routePolyline.forEach((pt) => boundsPoints.push(pt));
+    } else if (pickup && dropoff) {
+      const midLat = (pickup.lat + dropoff.lat) / 2 + 0.008;
+      const midLng = (pickup.lng + dropoff.lng) / 2 - 0.008;
+      L.polyline(
+        [
+          [pickup.lat, pickup.lng],
+          [midLat, midLng],
+          [dropoff.lat, dropoff.lng],
+        ],
+        {
+          color: "#0F172A",
+          weight: 4,
+          opacity: 0.8,
+          dashArray: "8 6",
+          lineJoin: "round",
+        }
+      ).addTo(group);
+    }
+
+    if (userGps) {
+      const gpsIcon = L.divIcon({
+        className: "",
+        html: `<div style="position:relative;width:18px;height:18px;border-radius:9999px;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,0.25)"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      });
+      L.marker([userGps.lat, userGps.lng], { icon: gpsIcon })
+        .bindPopup("<b>Your Live GPS</b>")
+        .addTo(group);
+      boundsPoints.push([userGps.lat, userGps.lng]);
     }
 
     if (pickup) {
@@ -168,7 +200,7 @@ export function LiveRideMap({
     } else {
       map.setView(center, 13);
     }
-  }, [center, pickup, dropoff, routePolyline, drivers]);
+  }, [center, pickup, dropoff, userGps, routePolyline, drivers]);
 
   return (
     <div className={`relative overflow-hidden bg-slate-100 ${heightClass}`}>

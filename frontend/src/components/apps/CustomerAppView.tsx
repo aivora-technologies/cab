@@ -25,9 +25,11 @@ import {
   ChevronRight,
   CreditCard,
   ArrowUpRight,
+  LocateFixed,
 } from "lucide-react";
 import { AppModeShell, type AppShellNavItem } from "@/components/shell/AppModeShell";
 import { LiveRideMap } from "@/components/map/LiveRideMap";
+import { useLiveGps } from "@/lib/use-live-gps";
 import { Badge, Button, Card, Input, Select } from "@/components/ui/primitives";
 import {
   CUSTOMER_PROMOS,
@@ -65,6 +67,9 @@ export function CustomerAppView() {
   const [category, setCategory] = useState<string>("Daily");
   const [pickupIdx, setPickupIdx] = useState(0);
   const [dropoffIdx, setDropoffIdx] = useState(2);
+  const [useGpsPickup, setUseGpsPickup] = useState(false);
+  const [customDropoff, setCustomDropoff] = useState<{ lat: number; lng: number } | null>(null);
+  const { status: gpsStatus, position: gpsPos, error: gpsError, connectGps } = useLiveGps();
   const [selectedTierId, setSelectedTierId] = useState("tier-mini");
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "Ola Money" | "Cash" | "Card">("UPI");
   const [promoCode, setPromoCode] = useState("RIDE50");
@@ -79,8 +84,33 @@ export function CustomerAppView() {
     { id: "tx-3", label: "Cashback Credited (RIDE50)", amount: 75, time: "2 Dec" },
   ]);
 
-  const pickup = DEMO_LOCATIONS[pickupIdx];
-  const dropoff = DEMO_LOCATIONS[dropoffIdx];
+  const pickup = useMemo(() => {
+    if (useGpsPickup && gpsPos) {
+      return {
+        id: "gps-pickup",
+        label: `My Live GPS (${gpsPos.lat.toFixed(4)}, ${gpsPos.lng.toFixed(4)})`,
+        shortName: "My Live GPS",
+        area: gpsPos.accuracy ? `Accuracy ±${gpsPos.accuracy}m` : "Live Device GPS",
+        lat: gpsPos.lat,
+        lng: gpsPos.lng,
+      };
+    }
+    return DEMO_LOCATIONS[pickupIdx];
+  }, [useGpsPickup, gpsPos, pickupIdx]);
+
+  const dropoff = useMemo(() => {
+    if (customDropoff) {
+      return {
+        id: "map-dropoff",
+        label: `Pinned Drop (${customDropoff.lat.toFixed(4)}, ${customDropoff.lng.toFixed(4)})`,
+        shortName: "Pinned Drop",
+        area: "Selected on GPS Map",
+        lat: customDropoff.lat,
+        lng: customDropoff.lng,
+      };
+    }
+    return DEMO_LOCATIONS[dropoffIdx];
+  }, [customDropoff, dropoffIdx]);
   const distanceKm = useMemo(
     () => calcDistanceKm(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng),
     [pickup, dropoff]
@@ -438,6 +468,10 @@ export function CustomerAppView() {
                 center={[pickup.lat, pickup.lng]}
                 pickup={{ lat: pickup.lat, lng: pickup.lng, label: pickup.shortName }}
                 dropoff={{ lat: dropoff.lat, lng: dropoff.lng, label: dropoff.shortName }}
+                userGps={gpsPos}
+                onMapClick={(lat, lng) => {
+                  if (!activeRide) setCustomDropoff({ lat, lng });
+                }}
                 drivers={
                   activeRide?.driver
                     ? [
@@ -458,11 +492,31 @@ export function CustomerAppView() {
                 }
               />
 
-              {/* Floating Top Map Pill */}
-              <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-center justify-between">
-                <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-md">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{distanceKm} km · ~{durationMin} min</span>
+              {/* Floating Top Map Pill + Live GPS Connect */}
+              <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
+                <div className="pointer-events-auto flex items-center gap-1.5">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-md">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>{distanceKm} km · ~{durationMin} min</span>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setUseGpsPickup(true);
+                      connectGps();
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-extrabold shadow-md cursor-pointer transition ${
+                      gpsStatus === "connected"
+                        ? "bg-blue-600 text-white"
+                        : "bg-white/95 text-slate-900 hover:bg-slate-100"
+                    }`}
+                  >
+                    <LocateFixed className="h-3.5 w-3.5" />
+                    {gpsStatus === "locating"
+                      ? "Locating..."
+                      : gpsStatus === "connected"
+                      ? "GPS Live"
+                      : "Use My GPS"}
+                  </button>
                 </div>
                 {mode === "mobile" && !activeRide && (
                   <button
@@ -626,24 +680,58 @@ export function CustomerAppView() {
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0" />
                       <Select
-                        value={pickupIdx}
-                        onChange={(e) => setPickupIdx(Number(e.target.value))}
-                        className="h-9 border-0 bg-white text-xs font-semibold"
+                        value={useGpsPickup && gpsPos ? "gps" : pickupIdx}
+                        onChange={(e) => {
+                          if (e.target.value === "gps") {
+                            setUseGpsPickup(true);
+                            connectGps();
+                          } else {
+                            setUseGpsPickup(false);
+                            setPickupIdx(Number(e.target.value));
+                          }
+                        }}
+                        className="h-9 border-0 bg-white text-xs font-semibold flex-1"
                       >
+                        {useGpsPickup && gpsPos && (
+                          <option value="gps">
+                            Pickup: My Live GPS ({gpsPos.lat.toFixed(3)}, {gpsPos.lng.toFixed(3)})
+                          </option>
+                        )}
                         {DEMO_LOCATIONS.map((loc, idx) => (
                           <option key={loc.id} value={idx}>
                             Pickup: {loc.shortName}
                           </option>
                         ))}
                       </Select>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUseGpsPickup(true);
+                          connectGps();
+                        }}
+                        title="Detect Current GPS Location"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <LocateFixed className="h-4 w-4 text-blue-600" />
+                      </button>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-xs bg-slate-900 shrink-0" />
                       <Select
-                        value={dropoffIdx}
-                        onChange={(e) => setDropoffIdx(Number(e.target.value))}
-                        className="h-9 border-0 bg-white text-xs font-semibold"
+                        value={customDropoff ? "pin" : dropoffIdx}
+                        onChange={(e) => {
+                          if (e.target.value !== "pin") {
+                            setCustomDropoff(null);
+                            setDropoffIdx(Number(e.target.value));
+                          }
+                        }}
+                        className="h-9 border-0 bg-white text-xs font-semibold flex-1"
                       >
+                        {customDropoff && (
+                          <option value="pin">
+                            Drop: Pinned on Map ({customDropoff.lat.toFixed(3)}, {customDropoff.lng.toFixed(3)})
+                          </option>
+                        )}
                         {DEMO_LOCATIONS.map((loc, idx) => (
                           <option key={loc.id} value={idx}>
                             Drop: {loc.shortName}
@@ -651,6 +739,12 @@ export function CustomerAppView() {
                         ))}
                       </Select>
                     </div>
+                    {gpsError && (
+                      <p className="text-[11px] font-medium text-rose-600">{gpsError}</p>
+                    )}
+                    <p className="text-[10px] text-slate-400">
+                      Tip: Tap anywhere on the map to pin a custom drop-off location.
+                    </p>
                   </div>
 
                   {/* Vehicle Tiers */}

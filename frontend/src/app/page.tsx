@@ -21,11 +21,18 @@ import {
   Zap,
   PhoneCall,
   Sparkles,
+  LocateFixed,
 } from "lucide-react";
 import { DEMO_LOCATIONS, RIDE_TIERS } from "@/lib/ola-demo-data";
 import { useThemeStore } from "@/lib/theme-store";
+import { useLiveGps } from "@/lib/use-live-gps";
+import { LiveRideMap } from "@/components/map/LiveRideMap";
 import { Badge, Button, Card, Select } from "@/components/ui/primitives";
 import { CabNavbarAndPanels } from "@/components/landing/CabNavbarAndPanels";
+import { PremiumStatsStrip } from "@/components/landing/PremiumStatsStrip";
+import { PremiumServicesSection } from "@/components/landing/PremiumServicesSection";
+import { PremiumAppsSection } from "@/components/landing/PremiumAppsSection";
+import { PremiumFooter } from "@/components/landing/PremiumFooter";
 
 function calcKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const R = 6371;
@@ -42,13 +49,28 @@ function calcKm(lat1: number, lng1: number, lat2: number, lng2: number) {
 export default function CabBusinessHomePage() {
   const [pickupIdx, setPickupIdx] = useState(0);
   const [dropoffIdx, setDropoffIdx] = useState(2);
+  const [useGps, setUseGps] = useState(false);
   const [previewApp, setPreviewApp] = useState<"customer" | "driver" | "vendor">("customer");
+
+  const { status: gpsStatus, position: gpsPos, connectGps } = useLiveGps();
 
   const accent = useThemeStore((s) => s.accent);
   const softBg = useThemeStore((s) => s.softBg);
   const textOnAccent = useThemeStore((s) => s.textOnAccent);
 
-  const pickup = DEMO_LOCATIONS[pickupIdx];
+  const pickup = useMemo(() => {
+    if (useGps && gpsPos) {
+      return {
+        id: "gps",
+        label: "My Live GPS Location",
+        shortName: "My Live GPS",
+        area: "Device GPS",
+        lat: gpsPos.lat,
+        lng: gpsPos.lng,
+      };
+    }
+    return DEMO_LOCATIONS[pickupIdx];
+  }, [useGps, gpsPos, pickupIdx]);
   const dropoff = DEMO_LOCATIONS[dropoffIdx];
   const distanceKm = useMemo(
     () => calcKm(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng),
@@ -135,16 +157,45 @@ export default function CabBusinessHomePage() {
                 <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1">
                   <MapPin className="h-4 w-4 text-emerald-600 shrink-0" />
                   <Select
-                    value={pickupIdx}
-                    onChange={(e) => setPickupIdx(Number(e.target.value))}
-                    className="h-9 border-0 bg-transparent px-0 text-xs font-bold text-slate-900 focus:ring-0"
+                    value={useGps && gpsPos ? "gps" : pickupIdx}
+                    onChange={(e) => {
+                      if (e.target.value === "gps") {
+                        setUseGps(true);
+                        connectGps();
+                      } else {
+                        setUseGps(false);
+                        setPickupIdx(Number(e.target.value));
+                      }
+                    }}
+                    className="h-9 border-0 bg-transparent px-0 text-xs font-bold text-slate-900 focus:ring-0 flex-1"
                   >
+                    {useGps && gpsPos && (
+                      <option value="gps">
+                        From: My Live GPS ({gpsPos.lat.toFixed(3)}, {gpsPos.lng.toFixed(3)})
+                      </option>
+                    )}
                     {DEMO_LOCATIONS.map((loc, idx) => (
                       <option key={loc.id} value={idx}>
                         From: {loc.shortName}
                       </option>
                     ))}
                   </Select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUseGps(true);
+                      connectGps();
+                    }}
+                    title="Connect Live GPS"
+                    className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-extrabold shrink-0 cursor-pointer transition ${
+                      gpsStatus === "connected"
+                        ? "bg-blue-600 text-white"
+                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <LocateFixed className="h-3 w-3" />
+                    {gpsStatus === "locating" ? "..." : gpsStatus === "connected" ? "GPS" : "Locate"}
+                  </button>
                 </div>
 
                 <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1">
@@ -161,6 +212,20 @@ export default function CabBusinessHomePage() {
                     ))}
                   </Select>
                 </div>
+              </div>
+
+              {/* Embedded Live GPS Route Map */}
+              <div className="h-44 w-full overflow-hidden rounded-2xl border border-slate-200/90 shadow-inner">
+                <LiveRideMap
+                  center={[pickup.lat, pickup.lng]}
+                  pickup={{ lat: pickup.lat, lng: pickup.lng, label: pickup.shortName }}
+                  dropoff={{ lat: dropoff.lat, lng: dropoff.lng, label: dropoff.shortName }}
+                  userGps={gpsPos}
+                  drivers={[
+                    { id: "h1", name: "Mini · 2 min", lat: pickup.lat + 0.004, lng: pickup.lng + 0.005, vehicleType: "Mini" },
+                    { id: "h2", name: "Auto · 1 min", lat: pickup.lat - 0.005, lng: pickup.lng + 0.003, vehicleType: "Auto" },
+                  ]}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -360,210 +425,14 @@ export default function CabBusinessHomePage() {
         </div>
       </section>
 
-      {/* Stats Strip */}
-      <section className="border-y border-slate-200/80 bg-white py-9">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 text-center sm:grid-cols-4 sm:px-6">
-          {[
-            { value: "250K+", label: "Daily Rides Completed" },
-            { value: "45+", label: "Cities Across India" },
-            { value: "4.9 ★", label: "Average Captain Rating" },
-            { value: "< 3 min", label: "Average City Pickup ETA" },
-          ].map((stat) => (
-            <motion.div
-              key={stat.label}
-              whileHover={{ scale: 1.04 }}
-              className="rounded-2xl p-3 transition"
-              style={{ backgroundColor: softBg }}
-            >
-              <p className="text-2xl sm:text-3xl font-black text-slate-950">{stat.value}</p>
-              <p className="mt-1 text-xs font-bold text-slate-700">{stat.label}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+      {/* Premium Animated Stats Strip */}
+      <PremiumStatsStrip />
 
-      {/* Services / Ride Verticals */}
-      <section id="services" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <span
-            className="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold"
-            style={{ backgroundColor: softBg, color: "#111827" }}
-          >
-            EVERY RIDE YOU NEED
-          </span>
-          <h2 className="text-3xl font-black tracking-tight text-slate-950">
-            One Platform. Every Way to Move.
-          </h2>
-          <p className="text-sm text-slate-600">
-            Whether it&apos;s a quick 10-minute auto hop, an airport transfer, or an outstation
-            weekend getaway—we have a cab ready around the corner.
-          </p>
-        </div>
+      {/* Premium Animated Services / Ride Verticals */}
+      <PremiumServicesSection />
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              icon: Car,
-              title: "Daily City Cabs",
-              desc: "AC Mini, Prime Sedan & 6-Seater Prime SUVs with verified captains and transparent upfront fares.",
-              tag: "From ₹55",
-            },
-            {
-              icon: Bike,
-              title: "Auto & Bike Express",
-              desc: "Beat peak traffic with doorstep autos and rapid bike taxis at pocket-friendly rates.",
-              tag: "From ₹20",
-            },
-            {
-              icon: Plane,
-              title: "Airport Transfers",
-              desc: "Zero-surge flat airport drops and pickups with real-time flight delay tracking.",
-              tag: "Zero Surge",
-            },
-            {
-              icon: Timer,
-              title: "Hourly Rentals",
-              desc: "Keep one cab and driver for 2, 4, or 8 hours for errands, meetings, and multi-stop days.",
-              tag: "Multi-Stop",
-            },
-            {
-              icon: Navigation,
-              title: "Outstation Intercity",
-              desc: "Comfortable one-way and round-trip highway cabs with 24x7 roadside support.",
-              tag: "₹15/km",
-            },
-            {
-              icon: Building2,
-              title: "Corporate Travel",
-              desc: "Centralized GST invoicing, employee ride policies, and priority executive fleet.",
-              tag: "Enterprise",
-            },
-          ].map((svc) => {
-            const Icon = svc.icon;
-            return (
-              <motion.div key={svc.title} whileHover={{ y: -4 }} transition={{ duration: 0.18 }}>
-                <Card className="h-full p-5 flex flex-col justify-between gap-4 bg-white hover:shadow-xl transition">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="flex h-11 w-11 items-center justify-center rounded-2xl shadow-2xs"
-                        style={{ backgroundColor: accent, color: textOnAccent }}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <Badge tone="neutral">{svc.tag}</Badge>
-                    </div>
-                    <h3 className="text-base font-extrabold text-slate-950">{svc.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{svc.desc}</p>
-                  </div>
-                  <Link
-                    href="/customer"
-                    className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-950 hover:underline"
-                  >
-                    Book Now <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </Card>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3 Dedicated Apps Section (White & Yellow Premium Cards) */}
-      <section id="apps" className="border-y border-slate-200/80 py-16" style={{ backgroundColor: softBg }}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-slate-900 shadow-2xs">
-                <Smartphone className="h-3.5 w-3.5" />
-                <span>MOBILE-FIRST ON PHONE · INSTANT SWITCH TO WEB VIEW</span>
-              </div>
-              <h2 className="text-3xl font-black tracking-tight text-slate-950">
-                Three Purpose-Built Apps. One Seamless Experience.
-              </h2>
-            </div>
-            <div className="flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs">
-              <Monitor className="h-4 w-4" />
-              <span>1-tap Mobile / Web View toggle inside every app</span>
-            </div>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {[
-              {
-                title: "Customer Rider App",
-                href: "/customer",
-                icon: Car,
-                points: [
-                  "Live GPS map & nearby cab radar",
-                  "Auto, Mini, Sedan, SUV, Bike & Rentals",
-                  "4-digit Start OTP, UPI/Wallet & Promos",
-                  "My Rides, Invoices & SOS Contacts",
-                ],
-                cta: "Launch Customer App",
-              },
-              {
-                title: "Driver Captain App",
-                href: "/driver",
-                icon: UserCheck,
-                points: [
-                  "1-tap Go Online / Offline duty cockpit",
-                  "Incoming ride cards with Accept / Skip",
-                  "OTP verification & step-by-step trip flow",
-                  "Daily streak bonus & instant bank payout",
-                ],
-                cta: "Launch Driver App",
-              },
-              {
-                title: "Vendor & Fleet App",
-                href: "/vendor",
-                icon: Users,
-                points: [
-                  "Real-time fleet gross & commission KPIs",
-                  "Onboard & monitor multiple drivers",
-                  "Register cabs, EVs, autos & compliance",
-                  "Live booking feed & weekly settlements",
-                ],
-                cta: "Launch Vendor App",
-              },
-            ].map((app) => {
-              const Icon = app.icon;
-              return (
-                <motion.div key={app.title} whileHover={{ y: -5 }} transition={{ duration: 0.2 }}>
-                  <Card className="h-full border-white bg-white p-6 flex flex-col justify-between gap-6 shadow-md">
-                    <div className="space-y-4">
-                      <div
-                        className="flex h-12 w-12 items-center justify-center rounded-2xl shadow-xs"
-                        style={{ backgroundColor: accent, color: textOnAccent }}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <h3 className="text-xl font-black text-slate-950">{app.title}</h3>
-                      <ul className="space-y-2 text-xs text-slate-600">
-                        {app.points.map((pt) => (
-                          <li key={pt} className="flex items-start gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                            <span>{pt}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <Link href={app.href}>
-                      <Button
-                        className="w-full font-extrabold text-xs shadow-sm hover:opacity-90"
-                        style={{ backgroundColor: accent, color: textOnAccent }}
-                      >
-                        {app.cta} <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Premium Animated 3 Dedicated Apps Section */}
+      <PremiumAppsSection />
 
       {/* Safety Section */}
       <section id="safety" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
@@ -599,27 +468,8 @@ export default function CabBusinessHomePage() {
         </Card>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-10">
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-slate-500">
-          <div className="flex items-center gap-2 font-extrabold text-slate-900">
-            <span
-              className="flex h-6 w-6 items-center justify-center rounded-lg"
-              style={{ backgroundColor: accent, color: textOnAccent }}
-            >
-              <Car className="h-3.5 w-3.5" />
-            </span>
-            <span>Ola OS Mobility</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 font-bold">
-            <Link href="/customer" className="hover:text-slate-950">Customer App</Link>
-            <Link href="/driver" className="hover:text-slate-950">Driver App</Link>
-            <Link href="/vendor" className="hover:text-slate-950">Vendor App</Link>
-            <Link href="/login" className="hover:text-slate-950">Sign In</Link>
-          </div>
-          <p>© {new Date().getFullYear()} Ola OS Cabs. All rights reserved.</p>
-        </div>
-      </footer>
+      {/* Enterprise 4-Column Footer */}
+      <PremiumFooter />
     </div>
   );
 }
