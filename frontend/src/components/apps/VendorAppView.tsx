@@ -37,7 +37,27 @@ export function VendorAppView() {
   const [activeTab, setActiveTab] = useState("home");
   const [drivers, setDrivers] = useState<VendorDriverItem[]>(INITIAL_VENDOR_DRIVERS);
   const [vehicles, setVehicles] = useState<VendorVehicleItem[]>(INITIAL_VENDOR_VEHICLES);
-  const [bookings] = useState<VendorBookingItem[]>(INITIAL_VENDOR_BOOKINGS);
+  const [bookings, setBookings] = useState<VendorBookingItem[]>(INITIAL_VENDOR_BOOKINGS);
+  const [openBids, setOpenBids] = useState([
+    {
+      id: "bid-1",
+      ref: "NET-9041",
+      route: "Bengaluru → Mysuru (Oneway)",
+      category: "Prime Sedan",
+      fare: 2450,
+      commission: 612,
+      pickupTime: "Today, 3:30 PM",
+    },
+    {
+      id: "bid-2",
+      ref: "NET-9048",
+      route: "ITPL Corporate Shuttle (8h Rental)",
+      category: "Prime SUV",
+      fare: 3200,
+      commission: 800,
+      pickupTime: "Tomorrow, 8:30 AM",
+    },
+  ]);
   const [bookingFilter, setBookingFilter] = useState<string>("All");
 
   const [showAddDriver, setShowAddDriver] = useState(false);
@@ -92,6 +112,25 @@ export function VendorAppView() {
     setVehicles((prev) => [newVeh, ...prev]);
     setVehForm({ make: "", model: "", plate: "", category: "Prime Sedan", fuelType: "CNG" });
     setShowAddVehicle(false);
+  };
+
+  const handleAcceptNetworkBid = (bid: (typeof openBids)[number]) => {
+    setOpenBids((prev) => prev.filter((b) => b.id !== bid.id));
+    setBookings((prev) => [
+      {
+        id: `vb-${Date.now()}`,
+        ref: bid.ref,
+        passengerName: "Corporate / Network Client",
+        driverName: drivers[0]?.name || "Rajesh Kumar",
+        vehicleLabel: drivers[0]?.vehicleLabel || "KA 03 MN 4821",
+        route: bid.route,
+        fare: bid.fare,
+        vendorCommission: bid.commission,
+        status: "Scheduled",
+        timeLabel: bid.pickupTime,
+      },
+      ...prev,
+    ]);
   };
 
   return (
@@ -501,6 +540,54 @@ export function VendorAppView() {
                 </div>
               </Card>
             </div>
+
+            {/* Open Network Bidding Trips (Outsourced Dispatch) */}
+            <Card className="p-4 space-y-3 border-amber-200 bg-amber-50/40">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-extrabold text-slate-900">
+                    Open Network Trips (Vendor Bidding)
+                  </h2>
+                  <p className="text-[11px] text-slate-600">
+                    Claim outsourced intercity &amp; corporate duties from the central dispatch pool
+                  </p>
+                </div>
+                <Badge tone="amber">{openBids.length} Open</Badge>
+              </div>
+              {openBids.length === 0 ? (
+                <p className="text-xs text-slate-500 py-2">
+                  All network trips claimed! Check Bookings tab for scheduled duties.
+                </p>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {openBids.map((bid) => (
+                    <div
+                      key={bid.id}
+                      className="rounded-2xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3 text-xs"
+                    >
+                      <div>
+                        <p className="font-extrabold text-slate-900">
+                          {bid.ref} · {bid.route}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {bid.category} · {bid.pickupTime}
+                        </p>
+                        <p className="mt-1 font-bold text-emerald-700">
+                          Fare ₹{bid.fare} · Your Share +₹{bid.commission}
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => handleAcceptNetworkBid(bid)}
+                        className="shrink-0 bg-slate-950 text-amber-400 font-extrabold text-xs"
+                      >
+                        Claim Trip
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
           </div>
         );
       }}

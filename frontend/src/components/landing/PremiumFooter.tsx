@@ -95,12 +95,12 @@ export function PremiumFooter() {
             </h4>
             <ul className="space-y-2.5 text-xs">
               {[
-                { label: "Live GPS Dispatch", href: "/customer" },
-                { label: "Dynamic Fare & Surge", href: "/#services" },
-                { label: "4-Digit OTP Ride Start", href: "/driver" },
+                { label: "Live GPS Dispatch", href: "/modules" },
+                { label: "Dynamic Fare & Surge", href: "/services" },
+                { label: "4-Digit OTP Ride Start", href: "/safety" },
                 { label: "Driver Streak & Incentives", href: "/driver" },
                 { label: "Vendor Commission Splits", href: "/vendor" },
-                { label: "Multi-City Analytics", href: "/vendor" },
+                { label: "Pricing & 7-Day Free Trial", href: "/pricing" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link
@@ -165,7 +165,8 @@ export function PremiumFooter() {
                 { icon: ShieldCheck, label: "Vendor & Fleet App", href: "/vendor" },
                 { icon: Radio, label: "Live Dispatch Console", href: "/app" },
                 { icon: LogIn, label: "Account Sign In", href: "/login" },
-                { icon: HelpCircle, label: "24x7 Safety & Help", href: "/#safety" },
+                { icon: HelpCircle, label: "24x7 Safety & Help", href: "/safety" },
+                { icon: ShieldCheck, label: "Operator Playbooks", href: "/resources" },
               ].map((p) => {
                 const Icon = p.icon;
                 return (
@@ -189,9 +190,11 @@ export function PremiumFooter() {
           <p>© {new Date().getFullYear()} Ola OS Mobility Private Limited. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-5">
-            <a href="#safety" className="hover:text-white transition">Privacy Policy</a>
-            <a href="#services" className="hover:text-white transition">Terms of Service</a>
-            <a href="#apps" className="hover:text-white transition">Safety &amp; Cloud Compliance</a>
+            <Link href="/safety" className="hover:text-white transition">Safety &amp; Privacy</Link>
+            <Link href="/services" className="hover:text-white transition">Ride Services</Link>
+            <Link href="/pricing" className="hover:text-white transition">Pricing</Link>
+            <Link href="/resources" className="hover:text-white transition">Resources</Link>
+            <Link href="/demo" className="hover:text-white transition">Book Demo</Link>
           </div>
 
           <button

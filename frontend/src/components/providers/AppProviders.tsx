@@ -7,6 +7,7 @@ import { useThemeStore } from "@/lib/theme-store";
 import { apiFetch } from "@/lib/api-client";
 import type { TenantBranding } from "@/types/api";
 import { useRideSignalR } from "@/lib/use-signalr";
+import { CabChatWidget } from "@/components/ui/CabChatWidget";
 
 function TenantThemeAndPwaSync({ children }: { children: React.ReactNode }) {
   const tenant = useSessionStore((s) => s.tenant);
@@ -57,7 +58,12 @@ function TenantThemeAndPwaSync({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <CabChatWidget />
+    </>
+  );
 }
 
 export function AppProviders({ children }: { children: React.ReactNode }) {

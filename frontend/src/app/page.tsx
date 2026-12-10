@@ -31,6 +31,7 @@ import { Badge, Button, Card, Select } from "@/components/ui/primitives";
 import { CabNavbarAndPanels } from "@/components/landing/CabNavbarAndPanels";
 import { PremiumStatsStrip } from "@/components/landing/PremiumStatsStrip";
 import { PremiumServicesSection } from "@/components/landing/PremiumServicesSection";
+import { PremiumMediaGallery } from "@/components/landing/PremiumMediaGallery";
 import { PremiumAppsSection } from "@/components/landing/PremiumAppsSection";
 import { PremiumFooter } from "@/components/landing/PremiumFooter";
 
@@ -430,6 +431,9 @@ export default function CabBusinessHomePage() {
 
       {/* Premium Animated Services / Ride Verticals */}
       <PremiumServicesSection />
+
+      {/* Compact Fleet Photos & Motion Video Reels */}
+      <PremiumMediaGallery />
 
       {/* Premium Animated 3 Dedicated Apps Section */}
       <PremiumAppsSection />
