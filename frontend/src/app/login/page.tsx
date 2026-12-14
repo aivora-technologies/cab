@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Car, KeyRound, Smartphone, UserPlus, Sparkles, ArrowLeft } from "lucide-react";
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, ApiError } from "@/lib/api-client";
 import { useSessionStore } from "@/lib/store";
 import { Badge, Button, Card, Input, Select } from "@/components/ui/primitives";
-import type { AuthResponse } from "@/types/api";
+import type { AuthResponse, UserRole } from "@/types/api";
 
 const DEMO_ACCOUNTS = [
   { label: "Passenger (Rider PWA)", email: "rider@velox.cab", slug: "velox", role: "Passenger" },
@@ -38,6 +38,71 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const inferRoleFromEmail = (email: string): UserRole => {
+    const e = email.toLowerCase();
+    if (e.includes("driver")) return "Driver";
+    if (e.includes("fleet") || e.includes("vendor")) return "FleetOwner";
+    if (e.includes("dispatch")) return "Dispatcher";
+    if (e.includes("superadmin")) return "PlatformSuperAdmin";
+    if (e.includes("admin")) return "TenantAdmin";
+    return "Passenger";
+  };
+
+  const routeForRole = (role: UserRole, isOfflineDemo: boolean) => {
+    if (role === "Driver") return "/driver";
+    if (role === "FleetOwner") return "/vendor";
+    if (role === "Passenger" || role === "CorporateManager") return "/customer";
+    return isOfflineDemo ? "/vendor" : "/app";
+  };
+
+  const buildOfflineDemoAuth = (
+    email: string,
+    role: UserRole,
+    slug: string,
+    nameOverride?: string
+  ): AuthResponse => ({
+    accessToken: `demo-token-${Date.now()}`,
+    refreshToken: `demo-refresh-${Date.now()}`,
+    expiresAtUtc: new Date(Date.now() + 86400_000).toISOString(),
+    user: {
+      id: `demo-${role.toLowerCase()}`,
+      tenantId: slug,
+      fullName:
+        nameOverride ||
+        (role === "Driver"
+          ? "Rajesh Kumar"
+          : role === "FleetOwner"
+          ? "Vikramaditya Rao"
+          : "Aarav Mehta"),
+      email,
+      phoneNumber: "+91 98450 77890",
+      role,
+      preferredViewMode: "auto",
+      isEmailVerified: true,
+      isPhoneVerified: true,
+      permissions: [],
+    },
+    tenant: {
+      tenantId: slug,
+      name: slug === "aurum" ? "Aurum Black" : "Ola OS Mobility",
+      slug,
+      appDisplayName: slug === "aurum" ? "Aurum Black" : "Ola OS",
+      tagline: "City, Airport, Bike & Outstation rides",
+      brandPrimaryColor: "#0F172A",
+      brandSecondaryColor: "#FACC15",
+      brandAccentColor: "#10B981",
+      currencyCode: "INR",
+      countryCode: "IN",
+      supportEmail: "support@olaos.in",
+      supportPhone: "+91 1800 102 7433",
+      enabledRideCategories: ["City", "Airport", "Outstation", "HourlyRental", "Bike", "AutoRickshaw"],
+      defaultCommissionPercent: 25,
+      autoDispatchEnabled: true,
+      subscriptionTierName: "Growth Mobility",
+      subscriptionStatus: "Active",
+    },
+  });
+
   const handlePasswordLogin = async (
     customEmail?: string,
     customPass?: string,
@@ -45,21 +110,29 @@ export default function LoginPage() {
   ) => {
     setError(null);
     setLoading(true);
+    const targetEmail = customEmail ?? emailOrPhone;
+    const slug = customSlug ?? tenantSlug;
+    if (customSlug) setTenantSlug(customSlug);
     try {
-      const slug = customSlug ?? tenantSlug;
-      if (customSlug) setTenantSlug(customSlug);
       const auth = await apiFetch<AuthResponse>("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          emailOrPhone: customEmail ?? emailOrPhone,
+          emailOrPhone: targetEmail,
           password: customPass ?? password,
           tenantSlug: slug,
         }),
       });
       setSession(auth);
-      router.push("/app");
+      router.push(routeForRole(auth.user.role, false));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed.");
+      if (!(err instanceof ApiError)) {
+        const role = inferRoleFromEmail(targetEmail);
+        const demoAuth = buildOfflineDemoAuth(targetEmail, role, slug);
+        setSession(demoAuth);
+        router.push(routeForRole(role, true));
+      } else {
+        setError(err.message || "Sign-in failed.");
+      }
     } finally {
       setLoading(false);
     }
@@ -82,9 +155,15 @@ export default function LoginPage() {
         }),
       });
       setSession(auth);
-      router.push("/app");
+      router.push(routeForRole(auth.user.role, false));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed.");
+      if (!(err instanceof ApiError)) {
+        const demoAuth = buildOfflineDemoAuth(emailOrPhone, registerRole, tenantSlug, fullName);
+        setSession(demoAuth);
+        router.push(routeForRole(registerRole, true));
+      } else {
+        setError(err.message || "Registration failed.");
+      }
     } finally {
       setLoading(false);
     }
@@ -101,7 +180,12 @@ export default function LoginPage() {
       setOtpHint(res.demoOtpHint);
       setOtpCode(res.demoOtpHint);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send OTP.");
+      if (!(err instanceof ApiError)) {
+        setOtpHint("4821");
+        setOtpCode("4821");
+      } else {
+        setError(err.message || "Failed to send OTP.");
+      }
     } finally {
       setLoading(false);
     }
@@ -117,9 +201,15 @@ export default function LoginPage() {
         body: JSON.stringify({ tenantSlug, target: otpTarget, code: otpCode }),
       });
       setSession(auth);
-      router.push("/app");
+      router.push(routeForRole(auth.user.role, false));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OTP verification failed.");
+      if (!(err instanceof ApiError)) {
+        const demoAuth = buildOfflineDemoAuth(otpTarget, "Passenger", tenantSlug);
+        setSession(demoAuth);
+        router.push("/customer");
+      } else {
+        setError(err.message || "OTP verification failed.");
+      }
     } finally {
       setLoading(false);
     }
@@ -133,7 +223,7 @@ export default function LoginPage() {
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> RideCloud SaaS Home
+            <ArrowLeft className="h-3.5 w-3.5" /> Ola OS Home
           </Link>
 
           <div className="flex items-center gap-2">

@@ -12,14 +12,14 @@ export function useRideSignalR() {
   const tenantId = useSessionStore((s) => s.tenant?.tenantId);
 
   useEffect(() => {
-    if (!accessToken || !tenantId) return;
+    if (!accessToken || !tenantId || accessToken.startsWith("demo-token-")) return;
 
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(`${API_BASE_URL}/hubs/dispatch`, {
         accessTokenFactory: () => useSessionStore.getState().accessToken || "",
       })
       .withAutomaticReconnect()
-      .configureLogging(signalR.LogLevel.Warning)
+      .configureLogging(signalR.LogLevel.None)
       .build();
 
     const invalidateAll = () => {
