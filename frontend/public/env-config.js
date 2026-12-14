@@ -1,4 +1,4 @@
-// Runtime Environment Configuration for RideCloud UI
+﻿// Runtime Environment Configuration for RideCloud UI
 window.__ENV__ = {
   NEXT_PUBLIC_API_URL: 'https://api.cab.campus24by7.com',
   NEXT_PUBLIC_APP_ENV: 'production',
